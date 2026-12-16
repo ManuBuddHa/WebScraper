@@ -112,7 +112,7 @@ def save_books(books: list[Book], path: Path) -> None:
 
 def main() -> int:
     try:
-        books = scrape_all()
+        books = scrap_all()
     except requests.RequestException as error:
         print(f"Network error: {error}", file=sys.stderr)
         return 1
