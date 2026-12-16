@@ -1,4 +1,6 @@
-from dataclasses import dataclass
+import csv
+from dataclasses import dataclass, asdict, fields
+from pathlib import Path
 from decimal import Decimal
 
 import requests
@@ -43,10 +45,16 @@ def parse_books(html:str)->list[dict]:
         )
     return books
 
+def save_books(books: list[Book], path: Path) -> None:
+    fieldnames = [f.name for f in fields(Book)]
+    with path.open("w", newline="", encoding="utf-8-sig") as f:
+        writer = csv.DictWriter(f, fieldnames=fieldnames)
+        writer.writeheader()
+        for book in books:
+            writer.writerow(asdict(book))
+
 if __name__ == "__main__":
     books = parse_books(fetch_page(BASE_URL))
-    print(f"Found {len(books)} books")
-    for book in books[:5]:
-        print(f"{book.title} | {book.price} | {book.rating} stars | in stock: {book.in_stock}")
-    print("Total price of all books:", sum(b.price for b in books))
-        
+    output = Path("books.csv")
+    save_books(books, output)
+    print(f"Saved {len(books)} books to {output}")
